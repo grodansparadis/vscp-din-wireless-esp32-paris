@@ -1,0 +1,2364 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<!-- Paris relay module for the ESP32 (CAN or Wi-Fi). Ake Hedman, the VSCP project -->
+<vscp>
+<module>
+    <name>Paris relay module (ESP32)</name>
+    <level>1</level>
+    <model>ESP32-S3</model>
+    <version>1</version>
+    <changed>2026-12-08</changed>
+    <description lang="en">
+        With this VSCP module it is possible to control up to seven relays.
+        Each relay can be pulsed and protected by a timer and has its own
+        zone and subzone. ESP32 version of the CAN4VSCP Paris relay module,
+        with the same registers, events and decision matrix. It works as a
+        Level I node on a CAN4VSCP bus or as a Level II node over Wi-Fi (VSCP
+        link protocol, UDP, multicast and MQTT). The transport is set in
+        register 66.
+    </description>
+    <infourl>https://github.com/grodansparadis/vscp-din-wireless-esp32-paris</infourl>
+    <buffersize>8</buffersize>
+    <manufacturer>
+        <name>Grodans Paradis AB</name>
+        <address>
+            <street>Brattbergavägen 17</street>
+            <city>Los</city>
+            <postcode>82770</postcode>
+            <country>Sweden</country>
+        </address>
+        <telephone>
+            <number>+46 8 40011835 </number>
+            <description lang="en" >Main Reception</description>
+        </telephone>
+        <email>
+            <address>support@grodansparadis.com</address>
+            <description>Support email</description>
+        </email>
+        <email>
+            <address>sales@grodansparadis.com</address>
+            <description>Sales inquires email</description>
+        </email>
+        <email>
+            <address>info@grodansparadis.com</address>
+            <description>General email</description>
+        </email>
+        <web>
+            <address>http://www.grodansparadis.com</address>
+            <description>Main web site</description>
+        </web>
+    </manufacturer>
+
+    <!-- Picture of device -->
+    <picture path="https://raw.githubusercontent.com/grodansparadis/can4vscp-paris/master/docs/images/paris10.png"
+        format="png" >
+        <description lang="en" >
+        Picture of the Paris relay module (CAN4VSCP version).
+        </description>
+    </picture>
+
+    <!-- Firmware for the device: built with ESP-IDF and flashed over USB/serial -->
+    <files>
+    </files>
+
+    <!-- Full documentation for the device -->
+    <manual path="https://grodansparadis.github.io/vscp-din-wireless-esp32-paris/"
+        lang="en"
+        format="html">
+        <description lang="en" >
+        Manual for the Paris relay module for the ESP32.
+        </description>
+    </manual>
+
+    <!-- No VSCP bootloader -->
+    <boot>
+        <algorithm>255</algorithm>
+        <blocksize>0</blocksize>
+        <blockcount>0</blockcount>
+    </boot>
+
+    <registers>
+
+        <reg page="0" offset="0" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Zone</name>
+            <description lang="en">
+            Zone this module belongs to. Used for relays that have zone 0.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="1" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Subzone</name>
+            <description lang="en">
+            Subzone this module belongs to. Used for relays that have subzone 0.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="2" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 0 state</name>
+            <description lang="en">
+            State of relay 0 (relay 1 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 0 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 0 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 0 (pulse time in registers 18/19). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="3" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 1 state</name>
+            <description lang="en">
+            State of relay 1 (relay 2 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 1 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 1 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 1 (pulse time in registers 20/21). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="4" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 2 state</name>
+            <description lang="en">
+            State of relay 2 (relay 3 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 2 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 2 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 2 (pulse time in registers 22/23). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="5" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 3 state</name>
+            <description lang="en">
+            State of relay 3 (relay 4 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 3 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 3 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 3 (pulse time in registers 24/25). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="6" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 4 state</name>
+            <description lang="en">
+            State of relay 4 (relay 5 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 4 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 4 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 4 (pulse time in registers 26/27). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="7" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 5 state</name>
+            <description lang="en">
+            State of relay 5 (relay 6 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 5 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 5 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 5 (pulse time in registers 28/29). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="8" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Relay 6 state</name>
+            <description lang="en">
+            State of relay 6 (relay 7 on the board).\n
+            0 - Off. 1 - On. Write 2 to start pulsing the relay.\n
+            Writing 0 or 1 ends a pulse train. While the relay pulses the actual
+            state is read. The relay must be enabled (control register bit 7).
+            The state is not saved: all relays are off after a restart.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0x0">
+                    <name lang="en">Off</name>
+                    <description lang="en">Relay 6 is off, or write to turn it off.</description>
+                </item>
+                <item value="0x1">
+                    <name lang="en">On</name>
+                    <description lang="en">Relay 6 is on, or write to turn it on.</description>
+                </item>
+                <item value="0x2">
+                    <name lang="en">Pulse</name>
+                    <description lang="en">Write to start pulsing relay 6 (pulse time in registers 30/31). Reads as 0 or 1.</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="9" default="0" bgcolor="0xE5FFCC">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Reads 0.
+            </description>
+            <access>r</access>
+        </reg>
+
+        <reg page="0" offset="10" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 0 control</name>
+            <description lang="en">
+            Control register for relay 0 (relay 1 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="11" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 1 control</name>
+            <description lang="en">
+            Control register for relay 1 (relay 2 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="12" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 2 control</name>
+            <description lang="en">
+            Control register for relay 2 (relay 3 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="13" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 3 control</name>
+            <description lang="en">
+            Control register for relay 3 (relay 4 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="14" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 4 control</name>
+            <description lang="en">
+            Control register for relay 4 (relay 5 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="15" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 5 control</name>
+            <description lang="en">
+            Control register for relay 5 (relay 6 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="16" default="0x98" bgcolor="0xFFFFCC">
+            <name lang="en">Relay 6 control</name>
+            <description lang="en">
+            Control register for relay 6 (relay 7 on the board).\n
+            Bit 0 - Pulse.\n
+            Bit 1 - Alarm when the protection timer turns the relay off.\n
+            Bit 2 - Protection timer enabled.\n
+            Bit 3 - Send On when the relay goes on.\n
+            Bit 4 - Send Off when the relay goes off.\n
+            Bit 5 - Send Start when the relay goes on.\n
+            Bit 6 - Send Stop when the relay goes off.\n
+            Bit 7 - Relay enabled.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Pulse</name>
+                <description lang="en">If set the relay pulses: it changes state every pulse time seconds. Setting the bit starts the pulse train (from off), clearing it stops it (off).</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Protection alarm</name>
+                <description lang="en">If set an alarm event (CLASS1.ALARM, Type=2) is sent when the protection timer turns the relay off.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Protection timer enable</name>
+                <description lang="en">If set the protection timer turns the relay off when it has been on for the protection time.</description>
+            </bit>
+            <bit pos="3" default="true">
+                <name lang="en">On event</name>
+                <description lang="en">If set an On event (CLASS1.INFORMATION, Type=3) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="4" default="true">
+                <name lang="en">Off event</name>
+                <description lang="en">If set an Off event (CLASS1.INFORMATION, Type=4) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Start event</name>
+                <description lang="en">If set a Start event (CLASS1.INFORMATION, Type=25) is sent when the relay is turned on.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Stop event</name>
+                <description lang="en">If set a Stop event (CLASS1.INFORMATION, Type=24) is sent when the relay is turned off.</description>
+            </bit>
+            <bit pos="7" default="true">
+                <name lang="en">Enable relay</name>
+                <description lang="en">The relay can only be set (registers, decision matrix, pulse) when this bit is set. Clearing it turns the relay off.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="17" default="0" bgcolor="0xFFFFCC">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="18" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 0 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 0 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="19" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 0 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 0 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="20" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 1 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 1 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="21" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 1 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 1 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="22" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 2 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 2 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="23" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 2 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 2 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="24" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 3 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 3 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="25" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 3 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 3 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="26" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 4 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 4 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="27" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 4 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 4 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="28" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 5 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 5 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="29" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 5 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 5 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="30" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 6 pulse time MSB</name>
+            <description lang="en">
+            Pulse time for relay 6 in seconds (most significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="31" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 6 pulse time LSB</name>
+            <description lang="en">
+            Pulse time for relay 6 in seconds (least significant byte).
+            1-65535 seconds (about 18 hours). 0 = no pulse time: a pulsing relay
+            then does not change. Start pulsing with bit 0 of the control
+            register, by writing 2 to the state register or with the
+            decision matrix.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="32" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="33" default="0" bgcolor="0xCCFFFF">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="34" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 0 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 0 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="35" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 0 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 0 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="36" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 1 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 1 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="37" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 1 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 1 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="38" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 2 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 2 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="39" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 2 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 2 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="40" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 3 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 3 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="41" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 3 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 3 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="42" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 4 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 4 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="43" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 4 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 4 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="44" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 5 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 5 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="45" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 5 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 5 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="46" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 6 protection time MSB</name>
+            <description lang="en">
+            Protection time for relay 6 in seconds (most significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="47" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 6 protection time LSB</name>
+            <description lang="en">
+            Protection time for relay 6 in seconds (least significant byte).
+            When the protection timer is enabled (control bit 2) the relay is
+            turned off when it has been on this long without being set on
+            again. 1-65535 seconds. 0 = no protection.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="48" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="49" default="0" bgcolor="0xCCCCFF">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="50" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 0 zone</name>
+            <description lang="en">
+            Zone for relay 0. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="51" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 0 subzone</name>
+            <description lang="en">
+            Subzone for relay 0. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="52" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 1 zone</name>
+            <description lang="en">
+            Zone for relay 1. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="53" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 1 subzone</name>
+            <description lang="en">
+            Subzone for relay 1. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="54" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 2 zone</name>
+            <description lang="en">
+            Zone for relay 2. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="55" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 2 subzone</name>
+            <description lang="en">
+            Subzone for relay 2. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="56" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 3 zone</name>
+            <description lang="en">
+            Zone for relay 3. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="57" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 3 subzone</name>
+            <description lang="en">
+            Subzone for relay 3. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="58" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 4 zone</name>
+            <description lang="en">
+            Zone for relay 4. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="59" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 4 subzone</name>
+            <description lang="en">
+            Subzone for relay 4. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="60" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 5 zone</name>
+            <description lang="en">
+            Zone for relay 5. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="61" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 5 subzone</name>
+            <description lang="en">
+            Subzone for relay 5. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="62" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 6 zone</name>
+            <description lang="en">
+            Zone for relay 6. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module zone (register 0).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="63" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Relay 6 subzone</name>
+            <description lang="en">
+            Subzone for relay 6. Sent in the events for the relay and checked by
+            the decision matrix. 0 = use the module subzone (register 1).
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="64" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="65" default="0" bgcolor="0xfff3d4">
+            <name lang="en">Reserved</name>
+            <description lang="en">
+            Reserved (no relay 7). Kept but not used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="66" default="0" bgcolor="0xd4f3ff">
+            <name lang="en">Transport</name>
+            <description lang="en">
+            Transport the module uses (ESP32). Used after the next restart.\n
+            0 - CAN (CAN4VSCP, Level I).\n
+            1 - Wi-Fi (Level II: link protocol, UDP, multicast, MQTT).\n
+            Can also be changed by holding the init button for ten seconds.
+            </description>
+            <access>rw</access>
+            <valuelist>
+                <item value="0">
+                    <name lang="en">CAN</name>
+                    <description lang="en">CAN4VSCP bus, VSCP Level I</description>
+                </item>
+                <item value="1">
+                    <name lang="en">Wi-Fi</name>
+                    <description lang="en">Wi-Fi, VSCP Level II</description>
+                </item>
+            </valuelist>
+        </reg>
+
+        <reg page="0" offset="72" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="73" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="74" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="75" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="76" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="77" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="78" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="79" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 1: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="80" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="81" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="82" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="83" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="84" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="85" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="86" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="87" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 2: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="88" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="89" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="90" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="91" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="92" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="93" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="94" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="95" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 3: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="96" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="97" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="98" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="99" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="100" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="101" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="102" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="103" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 4: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="104" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="105" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="106" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="107" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="108" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="109" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="110" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="111" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 5: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="112" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="113" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="114" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="115" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="116" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="117" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="118" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="119" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 6: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="120" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Oaddr</name>
+            <description lang="en">
+            Originating address. The nickname of the node that should trigger the
+            action, checked if bit 6 of the flags is set. 0x00 is the segment
+            controller. On Wi-Fi the last byte of the sender GUID is used.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="121" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Flags</name>
+            <description lang="en">
+            Flags for the decision matrix row.\n
+            Bit 7 enables the row. Bit 6: check the originating address.\n
+            Bit 4/3: check zone/subzone. The check is done for each relay
+            with the zone/subzone of that relay (registers 50-63).\n
+            Bit 1/0: bit 8 of the class mask/filter.
+            </description>
+            <access>rw</access>
+            <bit pos="0" default="false">
+                <name lang="en">Class filter bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class filter.</description>
+            </bit>
+            <bit pos="1" default="false">
+                <name lang="en">Class mask bit 8</name>
+                <description lang="en">Bit 8 (the ninth bit) of the class mask.</description>
+            </bit>
+            <bit pos="2" default="false">
+                <name lang="en">Reserved</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="3" default="false">
+                <name lang="en">Subzone match</name>
+                <description lang="en">If set the subzone of the event (data byte 2) must be the subzone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="4" default="false">
+                <name lang="en">Zone match</name>
+                <description lang="en">If set the zone of the event (data byte 1) must be the zone of each relay the action is for (or 255).</description>
+            </bit>
+            <bit pos="5" default="false">
+                <name lang="en">Hardcoded</name>
+                <description lang="en">Not used.</description>
+            </bit>
+            <bit pos="6" default="false">
+                <name lang="en">Check originating address</name>
+                <description lang="en">If set the nickname of the sender must be the one in the Oaddr byte.</description>
+            </bit>
+            <bit pos="7" default="false">
+                <name lang="en">Enable</name>
+                <description lang="en">Enable (1) or disable (0) the decision matrix row.</description>
+            </bit>
+        </reg>
+
+        <reg page="0" offset="122" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Class mask (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class mask. Bit 8 is bit 1 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="123" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Class filter (low eight bits)</name>
+            <description lang="en">
+            The low eight bits of the class filter. Bit 8 is bit 0 of the flags.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="124" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Type mask</name>
+            <description lang="en">
+            Type mask for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="125" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Type filter</name>
+            <description lang="en">
+            Type filter for the events that trigger the action.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="126" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Action</name>
+            <description lang="en">
+            The action to do when an event matches the row.
+            </description>
+            <access>rw</access>
+        </reg>
+
+        <reg page="0" offset="127" default="0" bgcolor="0xCCCCCC">
+            <name lang="en">Decision matrix row 7: Action parameter</name>
+            <description lang="en">
+            Bit array with the relays the action is for: bit 0 = relay 0 ... bit 6 = relay 6.
+            </description>
+            <access>rw</access>
+        </reg>
+
+    </registers>
+
+    <abstractions>
+
+        <abstraction type="short" default="0" page="0" offset="18" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 0 pulse time</name>
+            <description lang="en">Pulse time for relay 0 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="34" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 0 protection time</name>
+            <description lang="en">Protection time for relay 0 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="20" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 1 pulse time</name>
+            <description lang="en">Pulse time for relay 1 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="36" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 1 protection time</name>
+            <description lang="en">Protection time for relay 1 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="22" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 2 pulse time</name>
+            <description lang="en">Pulse time for relay 2 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="38" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 2 protection time</name>
+            <description lang="en">Protection time for relay 2 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="24" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 3 pulse time</name>
+            <description lang="en">Pulse time for relay 3 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="40" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 3 protection time</name>
+            <description lang="en">Protection time for relay 3 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="26" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 4 pulse time</name>
+            <description lang="en">Pulse time for relay 4 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="42" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 4 protection time</name>
+            <description lang="en">Protection time for relay 4 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="28" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 5 pulse time</name>
+            <description lang="en">Pulse time for relay 5 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="44" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 5 protection time</name>
+            <description lang="en">Protection time for relay 5 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="30" bgcolor="0xCCFFFF">
+            <name lang="en">Relay 6 pulse time</name>
+            <description lang="en">Pulse time for relay 6 in seconds (0-65535). The relay changes state every pulse time when it pulses.</description>
+            <access>rw</access>
+        </abstraction>
+
+        <abstraction type="short" default="0" page="0" offset="46" bgcolor="0xCCCCFF">
+            <name lang="en">Relay 6 protection time</name>
+            <description lang="en">Protection time for relay 6 in seconds (0-65535). 0 = no protection.</description>
+            <access>rw</access>
+        </abstraction>
+
+    </abstractions>
+
+    <alarm>
+        <bit pos="0">
+            <name lang="en">Protection timer relay 0</name>
+            <description lang="en">The protection timer turned relay 0 off.</description>
+        </bit>
+        <bit pos="1">
+            <name lang="en">Protection timer relay 1</name>
+            <description lang="en">The protection timer turned relay 1 off.</description>
+        </bit>
+        <bit pos="2">
+            <name lang="en">Protection timer relay 2</name>
+            <description lang="en">The protection timer turned relay 2 off.</description>
+        </bit>
+        <bit pos="3">
+            <name lang="en">Protection timer relay 3</name>
+            <description lang="en">The protection timer turned relay 3 off.</description>
+        </bit>
+        <bit pos="4">
+            <name lang="en">Protection timer relay 4</name>
+            <description lang="en">The protection timer turned relay 4 off.</description>
+        </bit>
+        <bit pos="5">
+            <name lang="en">Protection timer relay 5</name>
+            <description lang="en">The protection timer turned relay 5 off.</description>
+        </bit>
+        <bit pos="6">
+            <name lang="en">Protection timer relay 6</name>
+            <description lang="en">The protection timer turned relay 6 off.</description>
+        </bit>
+        <bit pos="7">
+            <name lang="en">Reserved</name>
+            <description lang="en">Not used.</description>
+        </bit>
+    </alarm>
+
+    <dmatrix>
+        <level>1</level>
+        <start page="0" offset="72"/>
+        <rowcnt>7</rowcnt>
+
+        <action code="0x00">
+            <name lang="en">NOOP</name>
+            <description lang="en">No operation.</description>
+        </action>
+
+        <action code="0x01">
+            <name lang="en">Activate relay(s)</name>
+            <description lang="en">
+            Turn on the relays in the bit array. Ends a pulse train. On/Start events are sent (if enabled) also for a relay that already was on, and the protection timer is restarted.\n
+            If the row has zone/subzone match set, byte 1/2 of the event must be
+            the zone/subzone of the relay (or 255) for the action to be done for it.
+            </description>
+            <param>
+                <name lang="en">Relays (bit array)</name>
+                <description lang="en">Bit 0 = relay 0 ... bit 6 = relay 6.</description>
+                <bit pos="0" default="false">
+                    <name lang="en">Relay 0</name>
+                    <description lang="en">Set to one to activate relay 0</description>
+                </bit>
+                <bit pos="1" default="false">
+                    <name lang="en">Relay 1</name>
+                    <description lang="en">Set to one to activate relay 1</description>
+                </bit>
+                <bit pos="2" default="false">
+                    <name lang="en">Relay 2</name>
+                    <description lang="en">Set to one to activate relay 2</description>
+                </bit>
+                <bit pos="3" default="false">
+                    <name lang="en">Relay 3</name>
+                    <description lang="en">Set to one to activate relay 3</description>
+                </bit>
+                <bit pos="4" default="false">
+                    <name lang="en">Relay 4</name>
+                    <description lang="en">Set to one to activate relay 4</description>
+                </bit>
+                <bit pos="5" default="false">
+                    <name lang="en">Relay 5</name>
+                    <description lang="en">Set to one to activate relay 5</description>
+                </bit>
+                <bit pos="6" default="false">
+                    <name lang="en">Relay 6</name>
+                    <description lang="en">Set to one to activate relay 6</description>
+                </bit>
+                <bit pos="7" default="false">
+                    <name lang="en">Not used</name>
+                    <description lang="en">There is no relay 7. The bit is ignored.</description>
+                </bit>
+            </param>
+        </action>
+
+        <action code="0x02">
+            <name lang="en">Deactivate relay(s)</name>
+            <description lang="en">
+            Turn off the relays in the bit array. Ends a pulse train. Off/Stop events are sent (if enabled) also for a relay that already was off.\n
+            If the row has zone/subzone match set, byte 1/2 of the event must be
+            the zone/subzone of the relay (or 255) for the action to be done for it.
+            </description>
+            <param>
+                <name lang="en">Relays (bit array)</name>
+                <description lang="en">Bit 0 = relay 0 ... bit 6 = relay 6.</description>
+                <bit pos="0" default="false">
+                    <name lang="en">Relay 0</name>
+                    <description lang="en">Set to one to deactivate relay 0</description>
+                </bit>
+                <bit pos="1" default="false">
+                    <name lang="en">Relay 1</name>
+                    <description lang="en">Set to one to deactivate relay 1</description>
+                </bit>
+                <bit pos="2" default="false">
+                    <name lang="en">Relay 2</name>
+                    <description lang="en">Set to one to deactivate relay 2</description>
+                </bit>
+                <bit pos="3" default="false">
+                    <name lang="en">Relay 3</name>
+                    <description lang="en">Set to one to deactivate relay 3</description>
+                </bit>
+                <bit pos="4" default="false">
+                    <name lang="en">Relay 4</name>
+                    <description lang="en">Set to one to deactivate relay 4</description>
+                </bit>
+                <bit pos="5" default="false">
+                    <name lang="en">Relay 5</name>
+                    <description lang="en">Set to one to deactivate relay 5</description>
+                </bit>
+                <bit pos="6" default="false">
+                    <name lang="en">Relay 6</name>
+                    <description lang="en">Set to one to deactivate relay 6</description>
+                </bit>
+                <bit pos="7" default="false">
+                    <name lang="en">Not used</name>
+                    <description lang="en">There is no relay 7. The bit is ignored.</description>
+                </bit>
+            </param>
+        </action>
+
+        <action code="0x03">
+            <name lang="en">Pulse relay(s)</name>
+            <description lang="en">
+            Start pulsing the relays in the bit array: the relay starts off and changes state every pulse time seconds. Writing 0/1 to the state register or activate/deactivate/toggle ends it.\n
+            If the row has zone/subzone match set, byte 1/2 of the event must be
+            the zone/subzone of the relay (or 255) for the action to be done for it.
+            </description>
+            <param>
+                <name lang="en">Relays (bit array)</name>
+                <description lang="en">Bit 0 = relay 0 ... bit 6 = relay 6.</description>
+                <bit pos="0" default="false">
+                    <name lang="en">Relay 0</name>
+                    <description lang="en">Set to one to pulse relay 0</description>
+                </bit>
+                <bit pos="1" default="false">
+                    <name lang="en">Relay 1</name>
+                    <description lang="en">Set to one to pulse relay 1</description>
+                </bit>
+                <bit pos="2" default="false">
+                    <name lang="en">Relay 2</name>
+                    <description lang="en">Set to one to pulse relay 2</description>
+                </bit>
+                <bit pos="3" default="false">
+                    <name lang="en">Relay 3</name>
+                    <description lang="en">Set to one to pulse relay 3</description>
+                </bit>
+                <bit pos="4" default="false">
+                    <name lang="en">Relay 4</name>
+                    <description lang="en">Set to one to pulse relay 4</description>
+                </bit>
+                <bit pos="5" default="false">
+                    <name lang="en">Relay 5</name>
+                    <description lang="en">Set to one to pulse relay 5</description>
+                </bit>
+                <bit pos="6" default="false">
+                    <name lang="en">Relay 6</name>
+                    <description lang="en">Set to one to pulse relay 6</description>
+                </bit>
+                <bit pos="7" default="false">
+                    <name lang="en">Not used</name>
+                    <description lang="en">There is no relay 7. The bit is ignored.</description>
+                </bit>
+            </param>
+        </action>
+
+        <action code="0x04">
+            <name lang="en">Toggle relay(s)</name>
+            <description lang="en">
+            Toggle the relays in the bit array. Ends a pulse train.\n
+            If the row has zone/subzone match set, byte 1/2 of the event must be
+            the zone/subzone of the relay (or 255) for the action to be done for it.
+            </description>
+            <param>
+                <name lang="en">Relays (bit array)</name>
+                <description lang="en">Bit 0 = relay 0 ... bit 6 = relay 6.</description>
+                <bit pos="0" default="false">
+                    <name lang="en">Relay 0</name>
+                    <description lang="en">Set to one to toggle relay 0</description>
+                </bit>
+                <bit pos="1" default="false">
+                    <name lang="en">Relay 1</name>
+                    <description lang="en">Set to one to toggle relay 1</description>
+                </bit>
+                <bit pos="2" default="false">
+                    <name lang="en">Relay 2</name>
+                    <description lang="en">Set to one to toggle relay 2</description>
+                </bit>
+                <bit pos="3" default="false">
+                    <name lang="en">Relay 3</name>
+                    <description lang="en">Set to one to toggle relay 3</description>
+                </bit>
+                <bit pos="4" default="false">
+                    <name lang="en">Relay 4</name>
+                    <description lang="en">Set to one to toggle relay 4</description>
+                </bit>
+                <bit pos="5" default="false">
+                    <name lang="en">Relay 5</name>
+                    <description lang="en">Set to one to toggle relay 5</description>
+                </bit>
+                <bit pos="6" default="false">
+                    <name lang="en">Relay 6</name>
+                    <description lang="en">Set to one to toggle relay 6</description>
+                </bit>
+                <bit pos="7" default="false">
+                    <name lang="en">Not used</name>
+                    <description lang="en">There is no relay 7. The bit is ignored.</description>
+                </bit>
+            </param>
+        </action>
+
+        <action code="0x0A">
+            <name lang="en">Send status for relay(s)</name>
+            <description lang="en">
+            Send an On or Off event with the state of each relay in the bit array.\n
+            If the row has zone/subzone match set, byte 1/2 of the event must be
+            the zone/subzone of the relay (or 255) for the action to be done for it.
+            </description>
+            <param>
+                <name lang="en">Relays (bit array)</name>
+                <description lang="en">Bit 0 = relay 0 ... bit 6 = relay 6.</description>
+                <bit pos="0" default="false">
+                    <name lang="en">Relay 0</name>
+                    <description lang="en">Set to one to send status for relay 0</description>
+                </bit>
+                <bit pos="1" default="false">
+                    <name lang="en">Relay 1</name>
+                    <description lang="en">Set to one to send status for relay 1</description>
+                </bit>
+                <bit pos="2" default="false">
+                    <name lang="en">Relay 2</name>
+                    <description lang="en">Set to one to send status for relay 2</description>
+                </bit>
+                <bit pos="3" default="false">
+                    <name lang="en">Relay 3</name>
+                    <description lang="en">Set to one to send status for relay 3</description>
+                </bit>
+                <bit pos="4" default="false">
+                    <name lang="en">Relay 4</name>
+                    <description lang="en">Set to one to send status for relay 4</description>
+                </bit>
+                <bit pos="5" default="false">
+                    <name lang="en">Relay 5</name>
+                    <description lang="en">Set to one to send status for relay 5</description>
+                </bit>
+                <bit pos="6" default="false">
+                    <name lang="en">Relay 6</name>
+                    <description lang="en">Set to one to send status for relay 6</description>
+                </bit>
+                <bit pos="7" default="false">
+                    <name lang="en">Not used</name>
+                    <description lang="en">There is no relay 7. The bit is ignored.</description>
+                </bit>
+            </param>
+        </action>
+
+        <action code="0x10">
+            <name lang="en">Disable relay(s)</name>
+            <description lang="en">
+            Disable the relays in the bit array (clear bit 7 of the control register, saved). A disabled relay is turned off.\n
+            If the row has zone/subzone match set, byte 1/2 of the event must be
+            the zone/subzone of the relay (or 255) for the action to be done for it.
+            </description>
+            <param>
+                <name lang="en">Relays (bit array)</name>
+                <description lang="en">Bit 0 = relay 0 ... bit 6 = relay 6.</description>
+                <bit pos="0" default="false">
+                    <name lang="en">Relay 0</name>
+                    <description lang="en">Set to one to disable relay 0</description>
+                </bit>
+                <bit pos="1" default="false">
+                    <name lang="en">Relay 1</name>
+                    <description lang="en">Set to one to disable relay 1</description>
+                </bit>
+                <bit pos="2" default="false">
+                    <name lang="en">Relay 2</name>
+                    <description lang="en">Set to one to disable relay 2</description>
+                </bit>
+                <bit pos="3" default="false">
+                    <name lang="en">Relay 3</name>
+                    <description lang="en">Set to one to disable relay 3</description>
+                </bit>
+                <bit pos="4" default="false">
+                    <name lang="en">Relay 4</name>
+                    <description lang="en">Set to one to disable relay 4</description>
+                </bit>
+                <bit pos="5" default="false">
+                    <name lang="en">Relay 5</name>
+                    <description lang="en">Set to one to disable relay 5</description>
+                </bit>
+                <bit pos="6" default="false">
+                    <name lang="en">Relay 6</name>
+                    <description lang="en">Set to one to disable relay 6</description>
+                </bit>
+                <bit pos="7" default="false">
+                    <name lang="en">Not used</name>
+                    <description lang="en">There is no relay 7. The bit is ignored.</description>
+                </bit>
+            </param>
+        </action>
+
+    </dmatrix>
+
+    <events>
+
+        <event class="0x014" type="0x03" >
+            <name lang="en">On</name>
+            <description lang="en">A relay was turned on (control bit 3).</description>
+            <priority>3</priority>
+            <data offset="0" >
+                <name lang="en">Index</name>
+                <description lang="en">Relay 0-6.</description>
+            </data>
+            <data offset="1" >
+                <name lang="en">Zone</name>
+                <description lang="en">Zone of the relay, or the module zone when that is zero.</description>
+            </data>
+            <data offset="2" >
+                <name lang="en">Subzone</name>
+                <description lang="en">Subzone of the relay, or the module subzone when that is zero.</description>
+            </data>
+        </event>
+
+        <event class="0x014" type="0x04" >
+            <name lang="en">Off</name>
+            <description lang="en">A relay was turned off (control bit 4).</description>
+            <priority>3</priority>
+            <data offset="0" >
+                <name lang="en">Index</name>
+                <description lang="en">Relay 0-6.</description>
+            </data>
+            <data offset="1" >
+                <name lang="en">Zone</name>
+                <description lang="en">Zone of the relay, or the module zone when that is zero.</description>
+            </data>
+            <data offset="2" >
+                <name lang="en">Subzone</name>
+                <description lang="en">Subzone of the relay, or the module subzone when that is zero.</description>
+            </data>
+        </event>
+
+        <event class="0x014" type="0x19" >
+            <name lang="en">Start</name>
+            <description lang="en">A relay was turned on (control bit 5).</description>
+            <priority>3</priority>
+            <data offset="0" >
+                <name lang="en">Index</name>
+                <description lang="en">Relay 0-6.</description>
+            </data>
+            <data offset="1" >
+                <name lang="en">Zone</name>
+                <description lang="en">Zone of the relay, or the module zone when that is zero.</description>
+            </data>
+            <data offset="2" >
+                <name lang="en">Subzone</name>
+                <description lang="en">Subzone of the relay, or the module subzone when that is zero.</description>
+            </data>
+        </event>
+
+        <event class="0x014" type="0x18" >
+            <name lang="en">Stop</name>
+            <description lang="en">A relay was turned off (control bit 6).</description>
+            <priority>3</priority>
+            <data offset="0" >
+                <name lang="en">Index</name>
+                <description lang="en">Relay 0-6.</description>
+            </data>
+            <data offset="1" >
+                <name lang="en">Zone</name>
+                <description lang="en">Zone of the relay, or the module zone when that is zero.</description>
+            </data>
+            <data offset="2" >
+                <name lang="en">Subzone</name>
+                <description lang="en">Subzone of the relay, or the module subzone when that is zero.</description>
+            </data>
+        </event>
+
+        <event class="0x001" type="0x02" >
+            <name lang="en">Alarm occurred</name>
+            <description lang="en">The protection timer turned a relay off (control bit 1).</description>
+            <priority>0</priority>
+            <data offset="0" >
+                <name lang="en">Index</name>
+                <description lang="en">Relay 0-6.</description>
+            </data>
+            <data offset="1" >
+                <name lang="en">Zone</name>
+                <description lang="en">Zone of the relay, or the module zone when that is zero.</description>
+            </data>
+            <data offset="2" >
+                <name lang="en">Subzone</name>
+                <description lang="en">Subzone of the relay, or the module subzone when that is zero.</description>
+            </data>
+        </event>
+
+    </events>
+
+</module>
+</vscp>

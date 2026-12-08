@@ -7,6 +7,16 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- ESP32 firmware for the Paris relay module, with selectable CAN (CAN4VSCP,
+  Level I) or Wi-Fi (Level II: link protocol, UDP, multicast, MQTT) transport.
+  Same register map, events and decision matrix as the CAN4VSCP Paris 1.1.6;
+  new transport register (66). Targets the ESP32-S3, with GPIO defaults also
+  for the ESP32 and ESP32-C3.
+- Fixes from the PIC firmware: protection timer runs only while a relay is on,
+  pulse/protection timer register offsets, STATUS/TOGGLE/DISABLE actions,
+  ACTIVATE/DEACTIVATE end a pulse train, relay zone 0 = module zone, 255 =
+  all zones in the decision matrix, alarm register bits.
+- MDF `mdf/paris_esp32.xml` and a docsify user manual in `docs`.
 - Initial commit (875feb1)
 
 No release has been tagged yet.
