@@ -1,5 +1,7 @@
 # vscp-din-wireless-esp32-paris
 
+[![Build](https://github.com/grodansparadis/vscp-din-wireless-esp32-paris/actions/workflows/build.yml/badge.svg)](https://github.com/grodansparadis/vscp-din-wireless-esp32-paris/actions/workflows/build.yml)
+
 Version 2 of the Paris relay module: the [CAN4VSCP Paris](https://github.com/grodansparadis/can4vscp-paris) on an ESP32-S3, with CAN **or** Wi-Fi.
 
 Paris controls up to seven relays. A relay is set by registers and by other nodes' events through the decision matrix, sends On/Off and Start/Stop events, can pulse with a set time and is turned off by a protection timer (with an alarm) if it is not set on again in time. Each relay has its own zone and subzone. It has the same registers, events and decision matrix as the CAN4VSCP Paris.
