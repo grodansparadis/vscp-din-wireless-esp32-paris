@@ -17,6 +17,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
   ACTIVATE/DEACTIVATE end a pulse train, relay zone 0 = module zone, 255 =
   all zones in the decision matrix, alarm register bits.
 - MDF `mdf/paris_esp32.xml` and a docsify user manual in `docs`.
+- Host test of the relay, register and decision matrix code
+  (`firmware/test/host`, CMake/CTest, runs on a PC).
 - Initial commit (875feb1)
 
 No release has been tagged yet.

@@ -88,4 +88,13 @@ idf.py -p /dev/ttyACM0 erase-flash flash
 
 Restoring the defaults with VSCP (the GUID reset sequence, or *drop nickname* with the restore flag) resets the registers and turns all relays off, but keeps the transport. The nickname is kept by the GUID reset sequence; *drop nickname* drops it, as its name says, unless its keep-nickname flag is set.
 
+## Host test
+
+The relay, register and decision matrix code can be tested on a PC, without a module. `firmware/test/host` builds `paris.c` with the vscp-firmware code and stubs for ESP-IDF. It needs CMake and gcc or clang; run it in a shell where ESP-IDF is not activated:
+
+```bash
+cd firmware/test/host
+cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure
+```
+
 [filename](./bottom-copyright.md ':include')
